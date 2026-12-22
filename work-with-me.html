@@ -54,8 +54,8 @@ a:hover .kk-zoom img,.kk-zoom:hover img{transform:scale(1.05)}
 .kk-hotel{color:#3D2D29;text-decoration:none;border-bottom:1px solid #C8A09A;transition:border-color .3s ease}.kk-hotel:hover{color:#3D2D29;border-bottom-color:#3D2D29}
 .kk-tiles a[aria-label$="collaboration"]{position:relative}
 .kk-tiles a[aria-label$="collaboration"]::after{content:"";position:absolute;top:-10px;right:-14px;width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23927269' stroke-width='1.5'%3E%3Cpath d='M3.5 10.5L10.5 3.5M5 3.5h5.5V9'/%3E%3C/svg%3E") center/contain no-repeat}
-.kk-tiles a[aria-label$="collaboration"] img{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-.kk-tiles a[aria-label$="collaboration"]:hover img{transform:scale(1.06)}
+.kk-tiles a[data-gallery] img,.kk-tiles a[aria-label$="collaboration"] img{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.kk-tiles a[data-gallery]:hover img,.kk-tiles a[aria-label$="collaboration"]:hover img{transform:scale(1.06)}
 .kk-sweep{background-image:linear-gradient(90deg,#3D2D29 50%,#D9BCB6 50%);background-size:200% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes kkSweep{from{background-position:100% 0}}
 @keyframes kkPar{from{transform:translateY(var(--p,36px))}to{transform:translateY(calc(var(--p,36px) * -1))}}
@@ -75,18 +75,40 @@ a:hover .kk-zoom img,.kk-zoom:hover img{transform:scale(1.05)}
 .kk-chapter{display:grid;gap:clamp(32px,5vw,80px);align-items:start}
 .kk-c1{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .kk-c2{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.kk-close{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;margin-top:clamp(72px,10vw,140px)}
+.kk-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,88px);align-items:center}
+.kk-svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 36px}
 .kk-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 .kk-trio3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
 .kk-trio3 figure:nth-child(2){margin-top:64px}.kk-trio3 figure:nth-child(3){margin-top:24px}
 .kk-pair figure:nth-child(2){margin-top:72px}
 @media (max-width: 760px){
-.kk-two,.kk-c1,.kk-c2{grid-template-columns:minmax(0,1fr)}
+.kk-two,.kk-c1,.kk-c2,.kk-close,.kk-spread{grid-template-columns:minmax(0,1fr)}
 .kk-trio3{grid-template-columns:repeat(2,minmax(0,1fr))}
 .kk-trio3 figure:nth-child(3){grid-column:1/-1}
 .kk-trio3 figure:nth-child(3) [data-wipe]{aspect-ratio:16/10 !important}
 .kk-trio3 figure:nth-child(3) img{object-position:center 8%}
 .kk-trio3 figure,.kk-pair figure{margin-top:0 !important}
+.kk-spread .kk-shot{order:-1}
 }
+@media (max-width: 480px){
+.kk-svc{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+.kk-gal{box-sizing:border-box;width:min(1100px,calc(100vw - 24px));max-width:none;max-height:none;margin:auto;padding:0;border:0;background:#FAF7F2;color:#3D2D29;overflow:hidden}
+.kk-tiles a[data-gallery]{position:relative}
+.kk-tiles a[data-gallery]::after{content:"";position:absolute;top:-10px;right:-9px;width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23927269' stroke-width='1.5'%3E%3Cpath d='M7 2v10M2 7h10'/%3E%3C/svg%3E") center/contain no-repeat}
+.kk-gal::backdrop{background:rgba(61,45,41,.75)}
+.kk-gal:target:not([open]){display:block;position:fixed;inset:0;z-index:50;height:max-content}
+.kk-gal-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-3px}
+.kk-gal-row::-webkit-scrollbar{display:none}
+.kk-gal-row img{flex:0 0 100%;box-sizing:border-box;width:100%;height:min(calc(100dvh - 110px),760px);padding:28px 68px 0;object-fit:contain;scroll-snap-align:center}
+.kk-gal-bar{display:flex;align-items:center;gap:8px;padding:12px 20px 14px 28px}
+.kk-gal-bar p{margin:0 auto 0 0;font-family:'Bodoni Moda',serif;font-weight:500;font-size:22px;line-height:1.2}
+.kk-gal-bar span{margin-right:8px;font-size:15px;color:#7A5C54}
+.kk-gal-bar button,.kk-gal-x{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid #C8A09A;background:#FAF7F2;color:#3D2D29;font:300 28px/1 Jost,sans-serif;text-decoration:none;cursor:pointer}
+.kk-gal-bar button[disabled]{opacity:.35;cursor:default}
+.kk-gal-x{position:absolute;top:12px;right:12px;border:0}
+@media (max-width:760px){.kk-gal-row img{height:min(calc(100dvh - 130px),132vw);padding:60px 14px 0}.kk-gal-bar{padding-left:16px;padding-right:14px}}
 </style>
 </head>
 <body>
@@ -134,7 +156,7 @@ a:hover .kk-zoom img,.kk-zoom:hover img{transform:scale(1.05)}
 <h2 data-reveal style="margin: 96px 0 40px; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(32px, 3.96vw, 46px); text-align: center">Commercial Modeling &amp; Campaigns</h2>
 <div class="logo-row six kk-tiles">
 <div data-reveal class="tile" style="flex: 0 0 calc((100% - 86px) / 6); min-width: 0; box-sizing: border-box; aspect-ratio: 2 / 1; background: #FAF7F2; display: flex; align-items: center; justify-content: center; padding: 16px 18px"><a href="https://www.biore.com" target="_blank" rel="noopener noreferrer" aria-label="Bioré website" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%"><img src="assets/img/biore.png" alt="Bioré" style="display: block; width: 100%; height: 100%; object-fit: contain"></a></div>
-<div data-reveal class="tile" style="flex: 0 0 calc((100% - 86px) / 6); min-width: 0; box-sizing: border-box; aspect-ratio: 2 / 1; background: #FAF7F2; display: flex; align-items: center; justify-content: center; padding: 18px 16px"><a href="https://tamron-americas.com" target="_blank" rel="noopener noreferrer" aria-label="Tamron Lenses website" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%"><img src="assets/img/tamron.png" alt="Tamron Lenses" style="display: block; width: 100%; height: 100%; object-fit: contain"></a></div>
+<div data-reveal class="tile" style="flex: 0 0 calc((100% - 86px) / 6); min-width: 0; box-sizing: border-box; aspect-ratio: 2 / 1; background: #FAF7F2; display: flex; align-items: center; justify-content: center; padding: 18px 16px"><a href="#tamron-campaign" data-gallery="tamron-campaign" aria-label="Tamron Lenses campaign photos" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%"><img src="assets/img/tamron.png" alt="Tamron Lenses" style="display: block; width: 100%; height: 100%; object-fit: contain"></a></div>
 <div data-reveal class="tile" style="flex: 0 0 calc((100% - 86px) / 6); min-width: 0; box-sizing: border-box; aspect-ratio: 2 / 1; background: #FAF7F2; display: flex; align-items: center; justify-content: center; padding: 14px 20px"><a href="https://www.instagram.com/p/CWdcGvJLUY-/" target="_blank" rel="noopener noreferrer" aria-label="Kalista's Karma Water collaboration" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%"><img src="assets/img/karma.png" alt="Karma Water" style="display: block; width: 100%; height: 100%; object-fit: contain"></a></div>
 <div data-reveal class="tile" style="flex: 0 0 calc((100% - 86px) / 6); min-width: 0; box-sizing: border-box; aspect-ratio: 2 / 1; background: #FAF7F2; display: flex; align-items: center; justify-content: center; padding: 12px 14px"><a href="https://www.instagram.com/p/CgW3s7Fs6hl/" target="_blank" rel="noopener noreferrer" aria-label="Kalista's Aquatica Orlando collaboration" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%"><img src="assets/img/aquatica.png" alt="Aquatica Orlando" style="display: block; width: 100%; height: 100%; object-fit: contain"></a></div>
 <div data-reveal class="tile" style="flex: 0 0 calc((100% - 86px) / 6); min-width: 0; box-sizing: border-box; aspect-ratio: 2 / 1; background: #FAF7F2; display: flex; align-items: center; justify-content: center; padding: 8px 12px"><a href="https://woodcliffhotelspa.com" target="_blank" rel="noopener noreferrer" aria-label="The Woodcliff Hotel &amp; Spa website" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%"><img src="assets/img/woodcliff.png" alt="The Woodcliff Hotel &amp; Spa" style="display: block; width: 100%; height: 100%; object-fit: contain"></a></div>
@@ -167,19 +189,37 @@ a:hover .kk-zoom img,.kk-zoom:hover img{transform:scale(1.05)}
 
 <section style="max-width: 1200px; margin: 0 auto; padding: 128px 32px 144px">
 <h2 data-reveal style="margin: 0 0 48px; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(35px, 4.4vw, 56px); line-height: 1.02">Ways to Work With Me</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 48px">
+<div class="kk-spread">
+<div class="kk-svc">
 <div data-reveal style="border-top: 1px solid #3D2D29; padding-top: 16px"><p style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 26px">Sponsored Instagram Reels</p><p style="margin: 0; font-size: 15px">Creative storytelling that naturally integrates your brand into everyday life.</p></div>
 <div data-reveal style="border-top: 1px solid #3D2D29; padding-top: 16px"><p style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 26px">Sponsored TikTok videos</p><p style="margin: 0; font-size: 15px">Relatable, platform-specific content designed to encourage discovery and engagement.</p></div>
 <div data-reveal style="border-top: 1px solid #3D2D29; padding-top: 16px"><p style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 26px">Stories &amp; carousels</p><p style="margin: 0; font-size: 15px">Personal recommendations, product demonstrations and shoppable content.</p></div>
 <div data-reveal style="border-top: 1px solid #3D2D29; padding-top: 16px"><p style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 26px">UGC creation</p><p style="margin: 0; font-size: 15px">Custom lifestyle content for your brand's digital channels.</p></div>
+</div>
+<div class="kk-shot"><div data-wipe style="aspect-ratio: 5 / 4"><div class="kk-zoom" style="height: 100%"><img src="assets/img/work-camera.jpg" alt="Kalista in a wide-brim hat, taking a photo with a camera" style="object-position: center"></div></div></div>
+</div>
+<div class="kk-spread" style="margin-top: clamp(64px, 8vw, 112px)">
+<figure class="kk-shot" style="margin: 0; width: 100%; max-width: 440px"><div data-wipe style="aspect-ratio: 4 / 5"><div class="kk-zoom" style="height: 100%"><img src="assets/img/work-st-barth.jpg" alt="Kalista on a beach lounger under a palm-thatched umbrella" style="object-position: center"></div></div><figcaption data-reveal style="margin-top: 12px; font-size: 14px; color: #7A5C54">Personal travel, St. Barth</figcaption></figure>
+<div class="kk-svc">
 <div data-reveal style="border-top: 1px solid #3D2D29; padding-top: 16px"><p style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 26px">Family travel &amp; destinations</p><p style="margin: 0; font-size: 15px">Immersive storytelling showcasing family-friendly stays and experiences.</p></div>
 <div data-reveal style="border-top: 1px solid #3D2D29; padding-top: 16px"><p style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 26px">Brand ambassadorships</p><p style="margin: 0; font-size: 15px">Ongoing partnerships that build familiarity and trust with my community.</p></div>
 <div data-reveal style="border-top: 1px solid #3D2D29; padding-top: 16px"><p style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 26px">Product photography</p><p style="margin: 0; font-size: 15px">Styled imagery showcasing your products in real-life settings.</p></div>
 <div data-reveal style="border-top: 1px solid #3D2D29; padding-top: 16px"><p style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 26px">Commercial &amp; lifestyle modeling</p><p style="margin: 0; font-size: 15px">Professional on-camera talent for lifestyle campaigns, product photography, family-focused advertising and commercial productions.</p></div>
 </div>
-<p data-reveal style="margin: 48px 0 0; color: #7A5C54">Usage rights, paid advertising and whitelisting available.</p>
+</div>
+<p data-reveal style="margin: clamp(56px, 6vw, 80px) 0 0; color: #7A5C54">Usage rights, paid advertising and whitelisting available.</p>
 <div data-reveal style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px"><a class="kk-btn solid" href="mailto:kalista@kalistakassidy.com?subject=Media%20kit%20request">Request my media kit</a><a class="kk-btn line" href="mailto:kalista@kalistakassidy.com">Send an inquiry</a></div>
 </section>
+
+<dialog id="tamron-campaign" class="kk-gal" aria-label="Tamron Lenses campaign photos">
+<div class="kk-gal-row" tabindex="0" aria-label="Campaign photos">
+<img loading="lazy" src="assets/img/tamron-1.jpg" alt="Kalista in a wide-brim hat, taking a photo with a camera" width="1320" height="863">
+<img loading="lazy" src="assets/img/tamron-2.jpg" alt="Kalista in a floral wrap top and straw hat in front of a fountain" width="1100" height="1649">
+<img loading="lazy" src="assets/img/tamron-3.jpg" alt="Kalista from behind in a straw hat and pink top, facing a house with pastel shutters" width="1100" height="1649">
+</div>
+<div class="kk-gal-bar"><p>Tamron Lenses</p><span aria-live="polite">1 of 3</span><button type="button" data-step="-1" aria-label="Previous photo">&lsaquo;</button><button type="button" data-step="1" aria-label="Next photo">&rsaquo;</button></div>
+<a class="kk-gal-x" href="#modeling" aria-label="Close">&times;</a>
+</dialog>
 
 <footer style="background: #3D2D29; color: #FAF7F2; text-align: center; overflow: hidden">
 <div style="max-width: 1000px; margin: 0 auto; padding: 112px 32px 48px">
@@ -204,6 +244,6 @@ a:hover .kk-zoom img,.kk-zoom:hover img{transform:scale(1.05)}
 </div>
 </footer>
 </div>
-<script src="assets/site.js?v=3" defer></script>
+<script src="assets/site.js?v=4" defer></script>
 </body>
 </html>

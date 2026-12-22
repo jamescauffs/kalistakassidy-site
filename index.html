@@ -54,8 +54,8 @@ a:hover .kk-zoom img,.kk-zoom:hover img{transform:scale(1.05)}
 .kk-hotel{color:#3D2D29;text-decoration:none;border-bottom:1px solid #C8A09A;transition:border-color .3s ease}.kk-hotel:hover{color:#3D2D29;border-bottom-color:#3D2D29}
 .kk-tiles a[aria-label$="collaboration"]{position:relative}
 .kk-tiles a[aria-label$="collaboration"]::after{content:"";position:absolute;top:-10px;right:-14px;width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23927269' stroke-width='1.5'%3E%3Cpath d='M3.5 10.5L10.5 3.5M5 3.5h5.5V9'/%3E%3C/svg%3E") center/contain no-repeat}
-.kk-tiles a[aria-label$="collaboration"] img{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-.kk-tiles a[aria-label$="collaboration"]:hover img{transform:scale(1.06)}
+.kk-tiles a[data-gallery] img,.kk-tiles a[aria-label$="collaboration"] img{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.kk-tiles a[data-gallery]:hover img,.kk-tiles a[aria-label$="collaboration"]:hover img{transform:scale(1.06)}
 .kk-sweep{background-image:linear-gradient(90deg,#3D2D29 50%,#D9BCB6 50%);background-size:200% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes kkSweep{from{background-position:100% 0}}
 @keyframes kkPar{from{transform:translateY(var(--p,36px))}to{transform:translateY(calc(var(--p,36px) * -1))}}
@@ -195,17 +195,20 @@ a:hover .kk-zoom img,.kk-zoom:hover img{transform:scale(1.05)}
 </div>
 </section>
 
-<section id="shop" style="max-width: 1200px; margin: 0 auto; padding: 144px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 48px 96px; align-items: start">
+<section id="shop" style="max-width: 1200px; margin: 0 auto; padding: clamp(88px, 11vw, 144px) 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 56px 96px; align-items: center">
+<div>
 <div>
 <p data-reveal style="margin: 0; font-family: 'Great Vibes', cursive; font-size: 40px; line-height: 1.1; color: #927269">things I love</p>
 <h2 data-reveal style="margin: 4px 0 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(35px, 4.4vw, 56px); line-height: 1.02">Shop my favorites</h2>
 <p data-reveal style="margin: 22px 0 0; max-width: 24rem">Motherhood must-haves, family favorites and the outfits you see in my content, all in one place.</p>
 </div>
-<div style="border-bottom: 1px solid #C8A09A">
+<div style="margin-top: 44px; border-bottom: 1px solid #C8A09A">
 <a class="kk-shoprow" data-reveal href="https://shopmy.us/shop?Curator_id=1414329&amp;tab=collections&amp;Section_id=5331273" target="_blank" rel="noopener noreferrer" style="--d: 0.0s"><span><span style="display: block; font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.05">ShopMy</span><span style="display: block; margin-top: 6px; font-size: 15px; color: #7A5C54">Curated collections</span></span><span class="kk-go">Shop now</span></a>
 <a class="kk-shoprow" data-reveal href="https://www.shopltk.com/explore/kalistakassidy?tab=posts" target="_blank" rel="noopener noreferrer" style="--d: 0.1s"><span><span style="display: block; font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.05">LTK</span><span style="display: block; margin-top: 6px; font-size: 15px; color: #7A5C54">Shop my looks and posts</span></span><span class="kk-go">Shop now</span></a>
 <a class="kk-shoprow" data-reveal href="https://a.co/d/08l0kDme" target="_blank" rel="noopener noreferrer" style="--d: 0.2s"><span><span style="display: block; font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.05">Amazon Storefront</span><span style="display: block; margin-top: 6px; font-size: 15px; color: #7A5C54">Everyday finds and mom must-haves</span></span><span class="kk-go">Shop now</span></a>
 </div>
+</div>
+<div style="width: 100%; max-width: 460px; justify-self: end"><div data-wipe style="--d: 0.1s; aspect-ratio: 4 / 5"><div class="kk-zoom" style="height: 100%"><img src="assets/img/shop-pastel-street.jpg" alt="Kalista from behind in a straw hat and pink top, facing a house with pastel shutters" style="object-position: center"></div></div></div>
 </section>
 
 <div style="background: #EEDBD8">
@@ -243,6 +246,6 @@ a:hover .kk-zoom img,.kk-zoom:hover img{transform:scale(1.05)}
 </div>
 </footer>
 </div>
-<script src="assets/site.js?v=3" defer></script>
+<script src="assets/site.js?v=4" defer></script>
 </body>
 </html>
