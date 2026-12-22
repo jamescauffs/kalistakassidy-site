@@ -26,59 +26,103 @@
   }
 })();
 
-/* Email buttons: a plain mailto link does nothing on computers with no email
-   app set up, so offer every way to write to Kalista instead. */
+/* Inquiry and media kit forms. Buttons stay plain mailto links underneath, so
+   they still work if this script or the form service is unavailable. */
 (function () {
-  if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+  var ENDPOINT = 'https://formspree.io/f/xkjbpond';
+  if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal || !window.fetch) return;
   var css = document.createElement('style');
   css.textContent =
-    '.kk-mail{box-sizing:border-box;width:min(420px,calc(100vw - 32px));padding:36px 32px 28px;border:0;background:#FAF7F2;color:#3D2D29;font-family:Jost,sans-serif;text-align:center}' +
-    '.kk-mail::backdrop{background:rgba(61,45,41,.6)}' +
-    '.kk-mail h2{margin:0 0 10px;font-size:clamp(26px,7vw,32px);line-height:1.1}' +
-    '.kk-mail p{margin:0 0 22px;font-size:17px;overflow-wrap:anywhere;user-select:all}' +
-    '.kk-mail a,.kk-mail button{box-sizing:border-box;display:block;width:100%;margin:0 0 10px;padding:14px 16px;border:1px solid #3D2D29;background:none;color:#3D2D29;font:400 16px/1.3 Jost,sans-serif;text-align:center;text-decoration:none;cursor:pointer}' +
-    '.kk-mail .main{background:#3D2D29;color:#FAF7F2}' +
-    '.kk-mail .close{margin:8px 0 0;border:0;text-decoration:underline}' +
-    '.kk-mail a:focus-visible,.kk-mail button:focus-visible{outline:2px solid #A4736B;outline-offset:3px}';
+    '.kk-form{box-sizing:border-box;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:40px 36px 32px;border:0;background:#FAF7F2;color:#3D2D29;font:400 16px/1.5 Jost,sans-serif;overflow:auto;overscroll-behavior:contain}' +
+    '.kk-form::backdrop{background:rgba(61,45,41,.6)}' +
+    '.kk-form h2{margin:0 40px 8px 0;font-size:clamp(28px,7vw,38px);line-height:1.1}' +
+    '.kk-form .intro{margin:0 0 24px;color:#7A5C54}' +
+    '.kk-form .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}' +
+    '.kk-form .wide{grid-column:1/-1}' +
+    '.kk-form label{display:block;min-width:0}' +
+    '.kk-form label span{display:block;margin-bottom:6px;font-size:15px}' +
+    '.kk-form input,.kk-form select,.kk-form textarea{box-sizing:border-box;width:100%;margin:0;padding:11px 12px;border:1px solid #927269;border-radius:0;background:#fff;color:#3D2D29;font:400 16px/1.4 Jost,sans-serif}' +
+    '.kk-form select{height:46px}.kk-form textarea{min-height:110px;resize:vertical}' +
+    '.kk-form :is(input,select,textarea,button,a):focus-visible{outline:2px solid #A4736B;outline-offset:2px}' +
+    '.kk-form .send{width:100%;margin-top:24px;padding:15px;border:0;background:#3D2D29;color:#FAF7F2;font:400 17px/1.3 Jost,sans-serif;cursor:pointer}' +
+    '.kk-form .send[disabled]{opacity:.6;cursor:default}' +
+    '.kk-form .shut{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;background:none;color:#3D2D29;font:300 30px/1 Jost,sans-serif;cursor:pointer}' +
+    '.kk-form .problem{margin:16px 0 0;color:#8C2F23}.kk-form a{color:inherit}' +
+    '.kk-form .trap{position:absolute;left:-9999px}.kk-form [hidden]{display:none!important}' +
+    '@media (max-width:560px){.kk-form{padding:32px 22px 24px}.kk-form .grid{grid-template-columns:1fr}}';
   document.head.appendChild(css);
   var box = document.createElement('dialog');
-  box.className = 'kk-mail';
-  box.setAttribute('aria-labelledby', 'kk-mail-title');
-  box.innerHTML = '<h2 id="kk-mail-title"></h2><p></p>' +
-    '<button type="button" class="main copy">Copy email address</button>' +
-    '<a class="gmail" target="_blank" rel="noopener">Write in Gmail</a>' +
-    '<a class="outlook" target="_blank" rel="noopener">Write in Outlook</a>' +
-    '<a class="app">Open my email app</a>' +
-    '<button type="button" class="close">Close</button>';
+  box.className = 'kk-form';
+  box.setAttribute('aria-labelledby', 'kk-form-title');
+  box.innerHTML = '<button type="button" class="shut" aria-label="Close">&times;</button>' +
+    '<h2 id="kk-form-title" tabindex="-1" style="outline:0"></h2><p class="intro" role="status"></p>' +
+    '<form novalidate><div class="grid">' +
+    '<label><span>Name</span><input name="name" autocomplete="name" required></label>' +
+    '<label><span>Company or brand</span><input name="company" autocomplete="organization" required></label>' +
+    '<label class="wide"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>' +
+    '<label class="wide full"><span>What are you looking for?</span><select name="looking_for" required>' +
+    '<option value="">Choose one</option><option>Sponsored Instagram Reel</option><option>Sponsored TikTok video</option>' +
+    '<option>Stories or carousel</option><option>UGC creation</option><option>Family travel or destination</option>' +
+    '<option>Brand ambassadorship</option><option>Product photography</option><option>Commercial or lifestyle modeling</option>' +
+    '<option>Press or something else</option></select></label>' +
+    '<label class="full"><span>Budget (optional)</span><input name="budget"></label>' +
+    '<label class="full"><span>Timeline (optional)</span><input name="timeline"></label>' +
+    '<label class="wide full"><span>Tell me about your brand and your idea</span><textarea name="message" required></textarea></label>' +
+    '</div><input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<p class="problem" role="alert" hidden></p><button class="send"></button></form>';
   document.body.appendChild(box);
   var q = function (s) { return box.querySelector(s); };
-  var copy = q('.copy'), address = '';
-  copy.addEventListener('click', function () {
-    var done = function () { copy.textContent = 'Copied'; };
-    var manual = function () {
-      var r = document.createRange(); r.selectNodeContents(q('p'));
-      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
-      if (document.execCommand('copy')) done(); else copy.textContent = 'Select the address above to copy it';
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(address).then(done, manual);
-    else manual();
-  });
-  q('.close').addEventListener('click', function () { box.close(); });
-  box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+  var form = q('form'), send = q('.send'), problem = q('.problem'), kit = false, address = '';
+  var label = function () { return kit ? 'Request media kit' : 'Send inquiry'; };
+  var say = function (text, direct) {
+    problem.textContent = text;
+    if (direct) {
+      var a = document.createElement('a');
+      a.href = 'mailto:' + address; a.textContent = address; a.className = 'direct';
+      problem.append(' ', a);
+    }
+    problem.hidden = false;
+  };
+  q('.shut').addEventListener('click', function () { box.close(); });
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
     if (!a || box.contains(a)) return;
     e.preventDefault();
-    var href = a.getAttribute('href'), parts = href.slice(7).split('?');
-    address = decodeURIComponent(parts[0]);
-    var subject = new URLSearchParams(parts[1] || '').get('subject') || 'Hello from your website';
-    var to = encodeURIComponent(address), su = encodeURIComponent(subject);
-    q('h2').textContent = /media kit/i.test(subject) ? 'Request my media kit' : 'Email Kalista';
-    q('p').textContent = address;
-    copy.textContent = 'Copy email address';
-    q('.gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + to + '&su=' + su;
-    q('.outlook').href = 'https://outlook.office.com/mail/deeplink/compose?to=' + to + '&subject=' + su;
-    q('.app').href = href;
-    box.showModal();
+    var href = a.getAttribute('href');
+    kit = /media%20kit/i.test(href);
+    address = decodeURIComponent(href.slice(7).split('?')[0]);
+    q('h2').textContent = kit ? 'Request my media kit' : 'Let\u2019s work together';
+    q('.intro').textContent = kit ? 'Tell me where to send it and I\u2019ll email it to you.' : 'Share a few details and I\u2019ll get back to you by email.';
+    box.querySelectorAll('.full').forEach(function (el) {
+      el.hidden = kit;
+      el.querySelector('input,select,textarea').disabled = kit;
+    });
+    send.textContent = label(); send.disabled = false;
+    problem.hidden = true; form.hidden = false;
+    box.showModal(); box.scrollTop = 0; form.elements.name.focus();
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    problem.hidden = true;
+    var bad = form.querySelector('input:invalid,select:invalid,textarea:invalid');
+    if (bad) {
+      var field = bad.closest('label').querySelector('span').textContent;
+      say(bad.type === 'email' && bad.value ? 'Check the email address. It should look like name@company.com.' : 'Please fill in \u201c' + field.replace(/\?$/, '') + '.\u201d');
+      bad.focus(); return;
+    }
+    send.disabled = true; send.textContent = 'Sending\u2026';
+    var data = new FormData(form);
+    data.append('_subject', (kit ? 'Media kit request: ' : 'New partnership inquiry: ') + form.elements.company.value);
+    data.append('request', kit ? 'Media kit' : 'Partnership inquiry');
+    fetch(ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      form.reset(); form.hidden = true;
+      q('h2').textContent = 'Thank you!';
+      q('.intro').textContent = kit ? 'Your request is in. I\u2019ll email you my media kit.' : 'Your message is in. I\u2019ll reply by email.';
+      q('h2').focus();
+    }).catch(function () {
+      send.disabled = false; send.textContent = label();
+      say('That didn\u2019t send. Try again, or email me directly at', true);
+    });
   });
 })();
