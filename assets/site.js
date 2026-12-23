@@ -1,3 +1,67 @@
+/* Click tracking. Does nothing until a Google Analytics ID is set in the build. */
+window.kkTrack = function (name, detail) {
+  if (typeof window.gtag === 'function') window.gtag('event', name, detail || {});
+};
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  var href = a.getAttribute('href'), label = a.getAttribute('aria-label') || a.textContent.trim().replace(/\s+/g, ' ');
+  var t = window.kkTrack;
+  if (/^mailto:/.test(href)) return t(/media%20kit/i.test(href) ? 'media_kit_click' : 'inquiry_click', { button: label });
+  if (a.closest('.kk-shoprow')) return t('shop_click', { store: a.querySelector('span span').textContent });
+  if (a.closest('.kk-save')) return t('discount_shop_click', { brand: label.replace(/^Shop /, '') });
+  if (a.hasAttribute('data-reel')) return t('case_study_reel_click');
+  if (a.closest('.kk-tiles, .kk-more, .kk-feat')) return t('collaboration_click', { brand: label });
+  if (/instagram\.com\/kalistakassidy/.test(href)) return t('social_click', { network: 'Instagram' });
+  if (/tiktok\.com\/@kalistakassidy/.test(href)) return t('social_click', { network: 'TikTok' });
+}, true);
+
+/* Copy buttons: discount codes, and the email address in the footer. */
+(function () {
+  var copy = function (text) {
+    var old = function () {  // some in-app browsers block the modern way
+      var t = document.createElement('textarea'), ok = false, back = document.activeElement;
+      t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); if (back && back.focus) back.focus({ preventScroll: true });
+      return ok ? Promise.resolve() : Promise.reject();
+    };
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).catch(old) : old();
+  };
+  document.querySelectorAll('[data-code]').forEach(function (b) {
+    var code = b.getAttribute('data-code'), timer;
+    var say = function (text) {
+      b.textContent = text; clearTimeout(timer);
+      timer = setTimeout(function () { b.textContent = 'Copy code'; }, 2500);
+    };
+    b.setAttribute('aria-live', 'polite');
+    b.addEventListener('click', function () {
+      copy(code).then(function () { say('Copied'); }, function () {
+        // Copying is blocked here: show the code, already selected, to copy by hand.
+        var card = b.closest('.kk-save > div'), box = card.querySelector('.kk-manual');
+        if (!box) {
+          box = document.createElement('label');
+          box.className = 'kk-manual';
+          box.innerHTML = '<span role="status"></span><input readonly>';
+          box.querySelector('input').value = code;
+          b.parentNode.insertAdjacentElement('afterend', box);
+          box.querySelector('span').textContent = 'Copy the code from here';
+          box.querySelector('input').addEventListener('focus', function () { this.setSelectionRange(0, code.length); });
+        }
+        var field = box.querySelector('input');
+        field.focus(); field.setSelectionRange(0, code.length);
+      });
+      window.kkTrack('code_copy', { code: code });
+    });
+  });
+  document.querySelectorAll('.kk-mail').forEach(function (a) {
+    a.addEventListener('click', function () {
+      copy(a.textContent).then(function () { a.parentNode.querySelector('.kk-copied').textContent = 'Email address copied'; }, function () {});
+    });
+  });
+})();
+
 /* Scroll reveals: fade, image wipe and the quote highlight sweep. */
 (function () {
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -24,6 +88,23 @@
   if (mq && mq.addEventListener) {
     mq.addEventListener('change', function () { if (mq.matches) els.forEach(show); });
   }
+})();
+
+/* Homepage tagline and signature: highlight in reading order, once the opening
+   animation is over and the words are properly in view. */
+(function () {
+  var box = document.querySelector('[data-read]');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!box || calm || !('IntersectionObserver' in window)) return;
+  var tag = box.querySelector('.kk-tag');
+  box.classList.add('is-armed');
+  setTimeout(function () {
+    var io = new IntersectionObserver(function (seen) {
+      if (!seen[0].isIntersecting) return;
+      io.disconnect(); box.classList.add('is-in');
+    }, { threshold: 0.9, rootMargin: '0px 0px -12% 0px' });
+    io.observe(tag);
+  }, 3200);
 })();
 
 /* Inquiry and media kit forms. Buttons stay plain mailto links underneath, so
@@ -86,7 +167,7 @@
   q('.shut').addEventListener('click', function () { box.close(); });
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
-    if (!a || box.contains(a)) return;
+    if (!a || box.contains(a) || a.hasAttribute('data-direct')) return;
     e.preventDefault();
     var href = a.getAttribute('href');
     kit = /media%20kit/i.test(href);
@@ -112,10 +193,11 @@
     }
     send.disabled = true; send.textContent = 'Sending\u2026';
     var data = new FormData(form);
-    data.append('_subject', (kit ? 'Media kit request: ' : 'New partnership inquiry: ') + form.elements.company.value);
+    data.append('_subject', (kit ? 'Media Kit Request: ' : 'Brand Partnership Inquiry: ') + form.elements.company.value);
     data.append('request', kit ? 'Media kit' : 'Partnership inquiry');
     fetch(ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
+      window.kkTrack(kit ? 'media_kit_request_sent' : 'inquiry_sent');
       form.reset(); form.hidden = true;
       q('h2').textContent = 'Thank you!';
       q('.intro').textContent = kit ? 'Your request is in. I\u2019ll email you my media kit.' : 'Your message is in. I\u2019ll reply by email.';
@@ -137,7 +219,7 @@
     var steps = box.querySelectorAll('[data-step]'), total = row.children.length, at = 0;
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var mark = function (i) {
-      at = i; count.textContent = (i + 1) + ' of ' + total;
+      at = i; if (!count) return; count.textContent = (i + 1) + ' of ' + total;
       steps[0].disabled = i === 0; steps[1].disabled = i === total - 1;
     };
     var go = function (i, instant) {
