@@ -71,24 +71,33 @@ document.addEventListener('click', function (e) {
   // A wiped image starts fully clipped, and a fully clipped element never counts
   // as visible, so watch its parent instead and reveal the image from there.
   var targets = new Map();
-  var io = new IntersectionObserver(function (entries) {
+  var seen = function (entries, io) {
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
       (targets.get(e.target) || []).forEach(show);
       targets.delete(e.target);
       io.unobserve(e.target);
     });
-  }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+  };
+  // Sections start just before they scroll into view, so nothing looks empty.
+  // Quotes still wait until they are on screen, so the highlight can be seen.
+  var early = new IntersectionObserver(seen, { threshold: 0, rootMargin: '0px 0px 30% 0px' });
+  var onScreen = new IntersectionObserver(seen, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
   els.forEach(function (el) {
     el.classList.add('is-armed');
     var watch = el.hasAttribute('data-wipe') && el.parentElement ? el.parentElement : el;
-    if (!targets.has(watch)) { targets.set(watch, []); io.observe(watch); }
+    if (!targets.has(watch)) { targets.set(watch, []); (el.classList.contains('kk-sweep') ? onScreen : early).observe(watch); }
     targets.get(watch).push(el);
   });
   if (mq && mq.addEventListener) {
     mq.addEventListener('change', function () { if (mq.matches) els.forEach(show); });
   }
 })();
+
+/* Fetch the photos further down once the page has loaded, so they are ready in time. */
+window.addEventListener('load', function () {
+  document.querySelectorAll('img[loading="lazy"]').forEach(function (i) { if (!i.closest('dialog')) i.loading = 'eager'; });
+});
 
 /* Homepage tagline and signature: highlight in reading order, once the opening
    animation is over and the words are properly in view. */
@@ -240,4 +249,30 @@ document.addEventListener('click', function (e) {
     box.querySelector('.kk-gal-x').addEventListener('click', function (e) { e.preventDefault(); box.close(); });
     box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
   });
+})();
+
+/* Work With Me numbers: count up once, the first time they come into view. */
+(function () {
+  var nums = document.querySelectorAll('[data-count]');
+  if (!nums.length || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var seen = new IntersectionObserver(function (list) {
+    list.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      seen.unobserve(e.target);
+      var el = e.target, final = el.textContent, m = final.match(/^([\d.]+)(.*)$/), end = parseFloat(m[1]);
+      var places = (m[1].split('.')[1] || '').length, start = null;
+      el.innerHTML = '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span><span aria-hidden="true"></span>';
+      el.firstChild.textContent = final;
+      var show = el.lastChild;
+      show.textContent = (0).toFixed(places) + m[2];
+      requestAnimationFrame(function step(now) {
+        if (start === null) start = now;
+        var p = Math.min((now - start) / 900, 1);
+        if (p === 1) { el.textContent = final; return; }
+        show.textContent = (end * (1 - Math.pow(1 - p, 3))).toFixed(places) + m[2];
+        requestAnimationFrame(step);
+      });
+    });
+  }, { threshold: 0.2 });
+  nums.forEach(function (n) { seen.observe(n); });
 })();
